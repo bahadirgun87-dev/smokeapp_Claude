@@ -1,0 +1,37 @@
+services:
+  # FastAPI Backend Service
+  - type: web
+    name: smokeapp-api
+    env: docker
+    dockerfilePath: ./Dockerfile
+    dockerCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: ENABLE_SCHEDULED_TESTS
+        value: true
+      - key: SCHEDULE_INTERVAL_MINUTES
+        value: 15
+      - key: SLACK_WEBHOOK_URL
+        sync: false
+    healthCheckPath: /health
+    autoDeploy: true
+
+  # Streamlit Dashboard Service
+  - type: web
+    name: smokeapp-dashboard
+    env: docker
+    dockerfilePath: ./Dockerfile
+    dockerCommand: streamlit run dashboard/app.py --server.port $PORT --server.address 0.0.0.0
+    envVars:
+      - key: API_BASE_URL
+        value: https://smokeapp-api.onrender.com
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+    autoDeploy: true
